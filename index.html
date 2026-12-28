@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOSTAL | Дигитална визитка</title>
+  <!-- SheetJS for Excel (.xlsx) reading & exporting -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- Material Symbols Rounded -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" />
+  <style>
+    :root {
+      --kostal-blue: #004C97;
+      --kostal-blue-hover: #003B73;
+      --bg-white: #FFFFFF;
+      --surface-light: #F3F6FA;
+      --text-dark: #1A1C1E;
+      --text-muted: #5F6368;
+      --border-light: #E0E3E7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif !important;
+    }
+
+    body {
+      background-color: var(--bg-white);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px 40px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Header */
+    header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand img {
+      height: 28px;
+      width: auto;
+      display: block;
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 22px;
+      background-color: var(--border-light);
+    }
+
+    .brand-label {
+      font-size: 13px;
+      line-height: 1.2;
+      color: var(--text-muted);
+    }
+
+    .brand-label strong {
+      display: block;
+      color: var(--text-dark);
+      font-size: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-toggle {
+      display: flex;
+      background: var(--surface-light);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--kostal-blue);
+      color: #FFFFFF;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-light);
+      background: var(--surface-light);
+      color: var(--kostal-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: #E6EEF6;
+    }
+
+    /* Profile Section */
+    .profile {
+      text-align: center;
+      margin: 18px 0 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background-color: var(--kostal-blue);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: bold;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 3px solid var(--surface-light);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile h1 {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .profile .role {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .profile .company {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--kostal-blue);
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-dark);
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .action-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: var(--kostal-blue);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .action-item:hover .action-circle {
+      background-color: var(--kostal-blue-hover);
+    }
+
+    .action-item:active .action-circle {
+      transform: scale(0.95);
+    }
+
+    .action-label {
+      font-size: 12px;
+      color: var(--text-dark);
+      text-align: center;
+    }
+
+    /* Info Cards */
+    .info-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .info-card {
+      background-color: var(--kostal-blue);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .info-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .info-left .material-symbols-rounded {
+      font-size: 22px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .info-text {
+      min-width: 0;
+    }
+
+    .info-value {
+      font-size: 15px;
+      font-weight: bold;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .info-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 2px;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: none;
+      color: #FFFFFF;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Primary Save Button */
+    .save-btn {
+      width: 100%;
+      background-color: var(--kostal-blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      margin-bottom: 16px;
+    }
+
+    .save-btn:hover {
+      background-color: var(--kostal-blue-hover);
+    }
+
+    .save-btn:active {
+      transform: scale(0.98);
+    }
+
+    .save-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    /* Footer */
+    footer {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: auto;
+    }
+
+    /* Material Symbols override */
+    .material-symbols-rounded {
+      font-family: 'Material Symbols Rounded' !important;
+      font-weight: normal;
+      font-style: normal;
+      font-size: 22px;
+      line-height: 1;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background-color: #1A1C1E;
+      color: #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 900;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h2 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: var(--text-dark);
+    }
+
+    .modal p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--surface-light);
+      color: var(--kostal-blue);
+    }
+
+    .modal-btn.primary {
+      background: var(--kostal-blue);
+      color: #FFFFFF;
+      border: none;
+    }
+
+    .modal-close {
+      margin-top: 12px;
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img id="brandLogo" src="./logo.svg" alt="KOSTAL" onerror="handleLogoFallback(this)" />
+        <div class="brand-divider"></div>
+        <div class="brand-label">
+          <strong id="lblContacts">Контакти</strong>
+          <span id="lblContactsSub">Contacts</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="lang-toggle">
+          <button class="lang-btn active" id="btnBG" onclick="setLang('BG')">BG</button>
+          <button class="lang-btn" id="btnEN" onclick="setLang('EN')">EN</button>
+        </div>
+        <button class="icon-btn" title="Excel (contact.xlsx)" onclick="openModal()">
+          <span class="material-symbols-rounded">table_view</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="profile">
+      <div class="avatar" id="avatarContainer">ИИ</div>
+      <h1 id="fullName">Иван Иванов</h1>
+      <div class="role" id="roleText">Мениджър "Инженеринг"</div>
+      <div class="company" id="companyText">KOSTAL България ЕООД</div>
+    </section>
+
+    <section class="quick-actions">
+      <a class="action-item" id="btnCall" href="tel:+359888123456">
+        <div class="action-circle"><span class="material-symbols-rounded">call</span></div>
+        <span class="action-label" id="lblCall">Обаждане</span>
+      </a>
+      <a class="action-item" id="btnEmail" href="mailto:ivan.ivanov@kostal.com">
+        <div class="action-circle"><span class="material-symbols-rounded">mail</span></div>
+        <span class="action-label" id="lblEmail">Имейл</span>
+      </a>
+      <button class="action-item" onclick="downloadVCard()">
+        <div class="action-circle"><span class="material-symbols-rounded">person_add</span></div>
+        <span class="action-label" id="lblSaveShort">Запази</span>
+      </button>
+      <button class="action-item" onclick="shareCard()">
+        <div class="action-circle"><span class="material-symbols-rounded">share</span></div>
+        <span class="action-label" id="lblShare">Сподели</span>
+      </button>
+    </section>
+
+    <section class="info-list">
+      <div class="info-card">
+        <div class="info-left">
+          <span class="material-symbols-rounded">call</span>
+          <div class="info-text">
+            <div class="info-value" id="phoneValue">+359 888 123 456</div>
+            <div class="info-sub" id="lblPhoneSub">Служебен телефон</div>
+          </div>
+        </div>
+        <button class="copy-btn" onclick="copyText('phone')" title="Копирай">
+          <span class="material-symbols-rounded" style="font-size:18px;">content_copy</span>
+        </button>
+      </div>
+
+      <div class="info-card">
+        <div class="info-left">
+          <span class="material-symbols-rounded">mail</span>
+          <div class="info-text">
+            <div class="info-value" id="emailValue">ivan.ivanov@kostal.com</div>
+            <div class="info-sub" id="lblEmailSub">Служебен имейл</div>
+          </div>
+        </div>
+        <button class="copy-btn" onclick="copyText('email')" title="Копирай">
+          <span class="material-symbols-rounded" style="font-size:18px;">content_copy</span>
+        </button>
+      </div>
+
+      <div class="info-card">
+        <div class="info-left">
+          <span class="material-symbols-rounded">business</span>
+          <div class="info-text">
+            <div class="info-value" id="companyCardValue">KOSTAL България ЕООД</div>
+            <div class="info-sub" id="addressCardValue">Пазарджик, България</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <button class="save-btn" onclick="downloadVCard()">
+      <span class="material-symbols-rounded">person_add</span>
+      <span id="lblSaveFull">ЗАПАЗИ КОНТАКТА В ТЕЛЕФОНА</span>
+    </button>
+    <div class="save-sub" id="lblSaveSub">Съвместимо с Android и iPhone (.vcf vCard)</div>
+
+    <footer>KOSTAL Digital Business Card • Arial • Material Design 3</footer>
+  </div>
+
+  <!-- Excel Modal -->
+  <div class="modal-backdrop" id="excelModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h2 id="lblModalTitle">Excel актуализация</h2>
+      <p id="lblModalDesc">Качете актуализиран файл contact.xlsx за незабавен преглед или изтеглете текущия шаблон.</p>
+      <div class="modal-actions">
+        <input type="file" id="xlsxInput" accept=".xlsx,.xls" style="display:none" onchange="handleFileUpload(event)" />
+        <button class="modal-btn primary" onclick="document.getElementById('xlsxInput').click()">
+          <span class="material-symbols-rounded">upload_file</span>
+          <span id="lblUpload">Качи contact.xlsx</span>
+        </button>
+        <button class="modal-btn" onclick="downloadTemplate()">
+          <span class="material-symbols-rounded">download</span>
+          <span id="lblDownloadTemplate">Изтегли шаблон (.xlsx)</span>
+        </button>
+      </div>
+      <button class="modal-close" onclick="closeModal()" id="lblClose">Затвори</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Копирано!</div>
+
+  <script>
+    let currentLang = 'BG';
+    let logoStep = 0;
+
+    // Default contact data (automatically overwritten if ./contact.xlsx exists)
+    const contactData = {
+      BG: {
+        firstName: 'Иван',
+        lastName: 'Иванов',
+        role: 'Мениджър "Инженеринг"',
+        company: 'KOSTAL България ЕООД',
+        phone: '+359 888 123 456',
+        email: 'ivan.ivanov@kostal.com',
+        address: 'Пазарджик, България',
+        photoUrl: ''
+      },
+      EN: {
+        firstName: 'Ivan',
+        lastName: 'Ivanov',
+        role: 'Engineering Manager',
+        company: 'KOSTAL Bulgaria EOOD',
+        phone: '+359 888 123 456',
+        email: 'ivan.ivanov@kostal.com',
+        address: 'Pazardzhik, Bulgaria',
+        photoUrl: ''
+      }
+    };
+
+    const uiText = {
+      BG: {
+        contacts: 'Контакти',
+        contactsSub: 'Дигитална визитка',
+        call: 'Обаждане',
+        email: 'Имейл',
+        saveShort: 'Запази',
+        share: 'Сподели',
+        phoneSub: 'Служебен телефон',
+        emailSub: 'Служебен имейл',
+        saveFull: 'ЗАПАЗИ КОНТАКТА В ТЕЛЕФОНА',
+        saveSub: 'Съвместимо с Android и iPhone (.vcf vCard)',
+        copied: 'Копирано в клипборда',
+        shared: 'Връзката е копирана',
+        loadedXlsx: 'Данните са заредени от Excel',
+        modalTitle: 'Excel актуализация',
+        modalDesc: 'Качете актуализиран файл contact.xlsx за незабавен преглед или изтеглете текущия шаблон.',
+        upload: 'Качи contact.xlsx',
+        downloadTemplate: 'Изтегли шаблон (.xlsx)',
+        close: 'Затвори'
+      },
+      EN: {
+        contacts: 'Contacts',
+        contactsSub: 'Digital Card',
+        call: 'Call',
+        email: 'Email',
+        saveShort: 'Save',
+        share: 'Share',
+        phoneSub: 'Work mobile',
+        emailSub: 'Work email',
+        saveFull: 'SAVE CONTACT TO PHONE',
+        saveSub: 'Compatible with Android & iPhone (.vcf vCard)',
+        copied: 'Copied to clipboard',
+        shared: 'Link copied to clipboard',
+        loadedXlsx: 'Data loaded from Excel',
+        modalTitle: 'Excel Update',
+        modalDesc: 'Upload an updated contact.xlsx file for instant preview or download the current template.',
+        upload: 'Upload contact.xlsx',
+        downloadTemplate: 'Download template (.xlsx)',
+        close: 'Close'
+      }
+    };
+
+    function handleLogoFallback(img) {
+      logoStep++;
+      if (logoStep === 1) {
+        img.src = './1000044372.svg';
+      } else if (logoStep === 2) {
+        img.src = './1000044372_2.svg';
+      } else if (logoStep === 3) {
+        img.src = './logo.png';
+      } else {
+        // Inline fallback matching original KOSTAL blue outlined style
+        img.outerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 52" height="26" style="display:block;">
+          <text x="2" y="40" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="44" letter-spacing="3" fill="none" stroke="#004C97" stroke-width="3.5" stroke-linejoin="round">KOSTAL</text>
+        </svg>`;
+      }
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById('btnBG').classList.toggle('active', lang === 'BG');
+      document.getElementById('btnEN').classList.toggle('active', lang === 'EN');
+      document.documentElement.lang = lang.toLowerCase();
+      render();
+    }
+
+    function render() {
+      const d = contactData[currentLang];
+      const t = uiText[currentLang];
+      const fullName = `${d.firstName} ${d.lastName}`.trim();
+
+      document.getElementById('fullName').textContent = fullName;
+      document.getElementById('roleText').textContent = d.role;
+      document.getElementById('companyText').textContent = d.company;
+      document.getElementById('phoneValue').textContent = d.phone;
+      document.getElementById('emailValue').textContent = d.email;
+      document.getElementById('companyCardValue').textContent = d.company;
+      document.getElementById('addressCardValue').textContent = d.address;
+
+      document.getElementById('btnCall').href = `tel:${d.phone.replace(/\s+/g, '')}`;
+      document.getElementById('btnEmail').href = `mailto:${d.email}`;
+
+      const avatar = document.getElementById('avatarContainer');
+      if (d.photoUrl) {
+        avatar.innerHTML = `<img src="${d.photoUrl}" alt="${fullName}" onerror="this.parentElement.textContent='${(d.firstName[0]||'K')+(d.lastName[0]||'')}'" />`;
+      } else {
+        avatar.textContent = `${d.firstName[0] || ''}${d.lastName[0] || ''}`.toUpperCase();
+      }
+
+      document.getElementById('lblContacts').textContent = t.contacts;
+      document.getElementById('lblContactsSub').textContent = t.contactsSub;
+      document.getElementById('lblCall').textContent = t.call;
+      document.getElementById('lblEmail').textContent = t.email;
+      document.getElementById('lblSaveShort').textContent = t.saveShort;
+      document.getElementById('lblShare').textContent = t.share;
+      document.getElementById('lblPhoneSub').textContent = t.phoneSub;
+      document.getElementById('lblEmailSub').textContent = t.emailSub;
+      document.getElementById('lblSaveFull').textContent = t.saveFull;
+      document.getElementById('lblSaveSub').textContent = t.saveSub;
+      document.getElementById('lblModalTitle').textContent = t.modalTitle;
+      document.getElementById('lblModalDesc').textContent = t.modalDesc;
+      document.getElementById('lblUpload').textContent = t.upload;
+      document.getElementById('lblDownloadTemplate').textContent = t.downloadTemplate;
+      document.getElementById('lblClose').textContent = t.close;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function copyText(field) {
+      const val = contactData[currentLang][field];
+      navigator.clipboard.writeText(val).then(() => {
+        showToast(uiText[currentLang].copied);
+      });
+    }
+
+    function shareCard() {
+      const d = contactData[currentLang];
+      const url = window.location.href;
+      if (navigator.share) {
+        navigator.share({
+          title: `${d.firstName} ${d.lastName} - ${d.company}`,
+          text: `${d.role} | ${d.phone}`,
+          url: url
+        }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast(uiText[currentLang].shared);
+        });
+      }
+    }
+
+    function downloadVCard() {
+      const d = contactData[currentLang];
+      const vcard = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        `N:${d.lastName};${d.firstName};;;`,
+        `FN:${d.firstName} ${d.lastName}`,
+        `ORG:${d.company}`,
+        `TITLE:${d.role}`,
+        `TEL;TYPE=CELL,VOICE:${d.phone.replace(/\s+/g, '')}`,
+        `EMAIL;TYPE=WORK,INTERNET:${d.email}`,
+        `ADR;TYPE=WORK:;;${d.address};;;;`,
+        'END:VCARD'
+      ].join('\r\n');
+
+      const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${d.firstName}_${d.lastName}_KOSTAL.vcf`.replace(/\s+/g, '_');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function parseWorkbook(wb) {
+      const sheetName = wb.SheetNames.includes('ContactData') ? 'ContactData' : wb.SheetNames[0];
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName]);
+      rows.forEach(row => {
+        const key = String(row.Field || '').trim();
+        if (key && key in contactData.BG) {
+          if (row.BG !== undefined) contactData.BG[key] = String(row.BG);
+          if (row.EN !== undefined) contactData.EN[key] = String(row.EN);
+        }
+      });
+      render();
+    }
+
+    async function autoLoadExcel() {
+      try {
+        const res = await fetch('./contact.xlsx', { cache: 'no-store' });
+        if (!res.ok) return;
+        const buf = await res.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        parseWorkbook(wb);
+      } catch (e) {
+        // Silently ignore if contact.xlsx is not present locally
+      }
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const data = new Uint8Array(evt.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        parseWorkbook(wb);
+        closeModal();
+        showToast(uiText[currentLang].loadedXlsx);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function downloadTemplate() {
+      const rows = Object.keys(contactData.BG).map(field => ({
+        Field: field,
+        BG: contactData.BG[field],
+        EN: contactData.EN[field]
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'ContactData');
+      XLSX.writeFile(wb, 'contact.xlsx');
+    }
+
+    function openModal() {
+      document.getElementById('excelModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('excelModal').classList.remove('open');
+    }
+
+    render();
+    autoLoadExcel();
+  </script>
+</body>
+</html>

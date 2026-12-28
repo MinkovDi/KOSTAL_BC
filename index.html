@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KOSTAL | Дигитална визитка</title>
-  <!-- SheetJS for Excel (.xlsx) reading & exporting -->
+  <!-- SheetJS for Excel (.xlsx) reading -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <!-- Material Symbols Rounded -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" />
@@ -113,24 +113,6 @@
     .lang-btn.active {
       background: var(--kostal-blue);
       color: #FFFFFF;
-    }
-
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid var(--border-light);
-      background: var(--surface-light);
-      color: var(--kostal-blue);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background 0.2s ease;
-    }
-
-    .icon-btn:hover {
-      background: #E6EEF6;
     }
 
     /* Profile Section */
@@ -336,14 +318,6 @@
       margin-bottom: 24px;
     }
 
-    /* Footer */
-    footer {
-      font-size: 12px;
-      color: var(--text-muted);
-      text-align: center;
-      margin-top: auto;
-    }
-
     /* Material Symbols override */
     .material-symbols-rounded {
       font-family: 'Material Symbols Rounded' !important;
@@ -379,83 +353,6 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 900;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: #FFFFFF;
-      width: 100%;
-      max-width: 380px;
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
-    }
-
-    .modal h2 {
-      font-size: 18px;
-      margin-bottom: 8px;
-      color: var(--text-dark);
-    }
-
-    .modal p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 20px;
-      line-height: 1.45;
-    }
-
-    .modal-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .modal-btn {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: 1px solid var(--border-light);
-      background: var(--surface-light);
-      color: var(--kostal-blue);
-    }
-
-    .modal-btn.primary {
-      background: var(--kostal-blue);
-      color: #FFFFFF;
-      border: none;
-    }
-
-    .modal-close {
-      margin-top: 12px;
-      width: 100%;
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 13px;
-      cursor: pointer;
-      padding: 6px;
-    }
   </style>
 </head>
 <body>
@@ -476,9 +373,6 @@
           <button class="lang-btn active" id="btnBG" onclick="setLang('BG')">BG</button>
           <button class="lang-btn" id="btnEN" onclick="setLang('EN')">EN</button>
         </div>
-        <button class="icon-btn" title="Excel (contact.xlsx)" onclick="openModal()">
-          <span class="material-symbols-rounded">table_view</span>
-        </button>
       </div>
     </header>
 
@@ -551,28 +445,6 @@
       <span id="lblSaveFull">ЗАПАЗИ КОНТАКТА В ТЕЛЕФОНА</span>
     </button>
     <div class="save-sub" id="lblSaveSub">Съвместимо с Android и iPhone (.vcf vCard)</div>
-
-    <footer>KOSTAL Digital Business Card • Arial • Material Design 3</footer>
-  </div>
-
-  <!-- Excel Modal -->
-  <div class="modal-backdrop" id="excelModal" onclick="if(event.target===this) closeModal()">
-    <div class="modal">
-      <h2 id="lblModalTitle">Excel актуализация</h2>
-      <p id="lblModalDesc">Качете актуализиран файл contact.xlsx за незабавен преглед или изтеглете текущия шаблон.</p>
-      <div class="modal-actions">
-        <input type="file" id="xlsxInput" accept=".xlsx,.xls" style="display:none" onchange="handleFileUpload(event)" />
-        <button class="modal-btn primary" onclick="document.getElementById('xlsxInput').click()">
-          <span class="material-symbols-rounded">upload_file</span>
-          <span id="lblUpload">Качи contact.xlsx</span>
-        </button>
-        <button class="modal-btn" onclick="downloadTemplate()">
-          <span class="material-symbols-rounded">download</span>
-          <span id="lblDownloadTemplate">Изтегли шаблон (.xlsx)</span>
-        </button>
-      </div>
-      <button class="modal-close" onclick="closeModal()" id="lblClose">Затвори</button>
-    </div>
   </div>
 
   <div class="toast" id="toast">Копирано!</div>
@@ -618,13 +490,7 @@
         saveFull: 'ЗАПАЗИ КОНТАКТА В ТЕЛЕФОНА',
         saveSub: 'Съвместимо с Android и iPhone (.vcf vCard)',
         copied: 'Копирано в клипборда',
-        shared: 'Връзката е копирана',
-        loadedXlsx: 'Данните са заредени от Excel',
-        modalTitle: 'Excel актуализация',
-        modalDesc: 'Качете актуализиран файл contact.xlsx за незабавен преглед или изтеглете текущия шаблон.',
-        upload: 'Качи contact.xlsx',
-        downloadTemplate: 'Изтегли шаблон (.xlsx)',
-        close: 'Затвори'
+        shared: 'Връзката е копирана'
       },
       EN: {
         contacts: 'Contacts',
@@ -638,13 +504,7 @@
         saveFull: 'SAVE CONTACT TO PHONE',
         saveSub: 'Compatible with Android & iPhone (.vcf vCard)',
         copied: 'Copied to clipboard',
-        shared: 'Link copied to clipboard',
-        loadedXlsx: 'Data loaded from Excel',
-        modalTitle: 'Excel Update',
-        modalDesc: 'Upload an updated contact.xlsx file for instant preview or download the current template.',
-        upload: 'Upload contact.xlsx',
-        downloadTemplate: 'Download template (.xlsx)',
-        close: 'Close'
+        shared: 'Link copied to clipboard'
       }
     };
 
@@ -705,11 +565,6 @@
       document.getElementById('lblEmailSub').textContent = t.emailSub;
       document.getElementById('lblSaveFull').textContent = t.saveFull;
       document.getElementById('lblSaveSub').textContent = t.saveSub;
-      document.getElementById('lblModalTitle').textContent = t.modalTitle;
-      document.getElementById('lblModalDesc').textContent = t.modalDesc;
-      document.getElementById('lblUpload').textContent = t.upload;
-      document.getElementById('lblDownloadTemplate').textContent = t.downloadTemplate;
-      document.getElementById('lblClose').textContent = t.close;
     }
 
     function showToast(msg) {
@@ -791,40 +646,6 @@
       } catch (e) {
         // Silently ignore if contact.xlsx is not present locally
       }
-    }
-
-    function handleFileUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const data = new Uint8Array(evt.target.result);
-        const wb = XLSX.read(data, { type: 'array' });
-        parseWorkbook(wb);
-        closeModal();
-        showToast(uiText[currentLang].loadedXlsx);
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function downloadTemplate() {
-      const rows = Object.keys(contactData.BG).map(field => ({
-        Field: field,
-        BG: contactData.BG[field],
-        EN: contactData.EN[field]
-      }));
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'ContactData');
-      XLSX.writeFile(wb, 'contact.xlsx');
-    }
-
-    function openModal() {
-      document.getElementById('excelModal').classList.add('open');
-    }
-
-    function closeModal() {
-      document.getElementById('excelModal').classList.remove('open');
     }
 
     render();
